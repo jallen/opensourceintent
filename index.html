@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Source Intent</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+      line-height: 1.7;
+      color: #222;
+      background: #fff;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    code {
+      font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
+      font-size: 0.875em;
+      background: #f5f5f5;
+      padding: 0.15em 0.4em;
+      border-radius: 3px;
+    }
+
+    .install-box {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 1rem 0;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fafafa;
+    }
+
+    .install-box code {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      background: none;
+      border-radius: 0;
+      font-size: 0.95rem;
+      user-select: all;
+      color: #111;
+    }
+
+    .install-box button {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-left: 1px solid #e0e0e0;
+      background: #fff;
+      color: #555;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .install-box button:hover {
+      background: #f0f0f0;
+      color: #111;
+    }
+
+    .quiet {
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    a {
+      color: #222;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #eee;
+      font-size: 0.85rem;
+      color: #999;
+    }
+
+    footer a {
+      color: #999;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Open Source Intent</h1>
+
+  <p>A format for capturing what you built and why, so anyone with an LLM can reproduce or build on it.</p>
+
+  <p>With LLMs, the cost of going from intent to code has collapsed. The intent — not the code — is what's worth sharing. A <code>pattern</code> file captures your tool's intent as a portable prompt. A stranger copies it, pastes it into an LLM, and gets a working version. Every instance will be different. That's the point.</p>
+
+  <h2>Install</h2>
+
+  <p>Paste this into your project prompt:</p>
+
+  <div class="install-box">
+    <code id="llm-url"></code>
+    <button id="copy-btn" onclick="copyUrl()">Copy</button>
+  </div>
+
+  <p class="quiet">The LLM handles the rest. That's the entire setup.</p>
+
+  <footer>
+    <a href="/spec">spec</a> · <a href="/pattern">pattern</a> · <a href="/history">history</a>
+  </footer>
+
+  <script>
+    var url = window.location.origin + '/llm';
+    document.getElementById('llm-url').textContent = url;
+
+    function copyUrl() {
+      navigator.clipboard.writeText(url).then(function() {
+        var btn = document.getElementById('copy-btn');
+        btn.textContent = 'Copied';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
+      });
+    }
+  </script>
+
+</body>
+</html>

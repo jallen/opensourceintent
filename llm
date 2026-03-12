@@ -1,0 +1,53 @@
+# Pattern Spec — Setup
+
+You're setting up the pattern spec in a project. This is a format for capturing tool intent so anyone with an LLM can reproduce or build on it.
+
+Before proceeding, fetch and read the full spec. It's at the `/spec` path on this same site — replace `/llm` with `/spec` in the URL you just fetched.
+
+Then follow these steps.
+
+## 1. Understand the project
+
+Ask the user:
+- What does this tool do? (one or two sentences)
+- What are the deliberate choices — things you'd want preserved if someone rebuilt it from scratch?
+- What's it built with? (framework, key libraries)
+
+Also read the existing codebase to understand the current implementation.
+
+## 2. Set up project integration
+
+Check if the project has an instruction file (CLAUDE.md, .cursorrules, .windsurfrules, rules, or similar). If it doesn't, create one appropriate for the user's development setup.
+
+Add this to the instruction file (substituting the actual URL where you fetched this file):
+
+---
+
+This project uses the pattern spec for capturing tool intent.
+Full spec: [URL of /spec on this same site]
+
+Maintain `pattern` and `history` files in the project root following the spec.
+As the final step of each development session, update the pattern if the tool changed.
+Refer to the spec's maintenance workflow for versioning rules, history format, and the regeneration test.
+
+---
+
+## 3. Generate the initial pattern
+
+Based on the user's answers and the codebase, write the first `pattern` file. Follow the spec's writing guidance:
+
+- **intent** — what and why in one or two sentences.
+- **how** — verifiable sentences about interactions and decisions. Every sentence is a test case: if you regenerated the tool from the pattern, could you check this sentence against the output? Specify what the LLM would get wrong without being told. Leave out what it would get right on its own.
+- **tools** — what it's built with. Keep it short.
+- **uses** — only if this pattern builds on other patterns as components. Summarize each as an interface contract with enough detail that a stranger could build a stand-in without seeing the original.
+- **from** — only if derived from another pattern. Describe what you took and where you diverged.
+
+The pattern file is named `pattern` — no dot prefix, no file extension.
+
+## 4. Create the history file
+
+Create an empty `history` file alongside `pattern`. Same naming convention — no dot, no extension.
+
+## 5. Suggest a regeneration test
+
+Tell the user they can verify the pattern by pasting it into a fresh LLM session with no other context and checking whether the output matches each sentence in `how`. This is optional during initial setup but recommended before committing a version.

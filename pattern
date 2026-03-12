@@ -1,0 +1,40 @@
+# pattern spec
+
+## intent
+A lightweight format for capturing the intent behind single-page web tools so anyone with an LLM can reproduce or build on them. Not documentation — a portable prompt. The spec defines `pattern` and `history` files and the workflow for maintaining them.
+
+## how
+The spec lives at a URL and gets integrated into projects by an LLM when a user points to it. It's tool-agnostic — works with Claude Code, Cursor, Windsurf, or any LLM-assisted development setup.
+
+A `pattern` file has four core fields — intent, how, tools — plus two optional relationship fields: `uses` (composition) and `from` (derivation). Intent is what and why in one breath. How is interactions and decisions described as verifiable sentences — every sentence is a test case during regeneration. Tools is the technical ingredients. Uses describes dependencies as interface contracts with inline summaries detailed enough that the pattern stays self-contained and portable without the reader needing to find the referenced pattern. From describes derivation in prose — what you took, where you diverged, why — so the LLM doesn't drift back toward the parent's approach.
+
+Files are named `pattern` and `history` — no dots, no extensions. They're first-class files, not config. When published on the web, they should be accessible at predictable paths relative to the tool (e.g. `/pattern`) so strangers can discover them.
+
+A `history` file is a reverse-chronological list of previous versions, each with a change note and the full pattern text so any version can be regenerated independently. Change notes capture what the regeneration test revealed, not just what changed — distinguishing intent evolution from prompt debugging.
+
+The regeneration test is the core mechanism, introduced upfront as the thesis so everything after it reads as "how to write sentences that survive the test." Paste the pattern into a fresh LLM session, generate from it, check each sentence in how against the output. If something doesn't match, revise and regenerate. Full test for version commits, spot-checks during iteration.
+
+Writing guidance centers on selectivity: specify behaviors the LLM would get wrong without being told, leave out what it would get right on its own. How sentences must be verifiable — "no submit button, updates are instant" not "the UI feels responsive." Environmental assumptions (no server, no persistence, works offline) belong in how because they're verifiable and shape what gets built.
+
+The spec includes a splitting rule — if you could remove a chunk of how and still have a coherent tool, that chunk is its own pattern. One intent, one pattern.
+
+The update workflow splits human judgment from LLM bookkeeping. The human decides when the session is done, what changed and why, and whether regeneration passes. The LLM handles reading files, drafting the new pattern, comparing versions, prepending to history, and formatting.
+
+The spec includes two worked examples: a simple self-contained tool (contrast checker with v1→v2→v3 history) and a more complex one using both `uses` and `from` (palette audit). It also includes three anti-patterns (too much implementation, too vague, too many tools in one) and a full regeneration failure walkthrough showing a v1 pattern failing sentence by sentence and being revised into v2.
+
+## tools
+Markdown. Designed to live at a URL and be integrated into any project by an LLM.
+
+## from
+Emerged from a conversation about open source intent — the observation that with LLMs, the cost of going from intent to code has collapsed, so the intent layer (not the code) is what's worth sharing and versioning. Influenced by Christopher Alexander's pattern language — patterns as generative descriptions that produce different instances — but uses plain terminology (intent, how, decisions) rather than Alexander's abstractions (context, forces, resolution). The vocabulary was deliberately narrowed through multiple rounds: pattern, intent, how, tools, uses, from. Seven plain words, all immediately understood without a glossary.
+
+Key decisions made during design:
+- `how` absorbs what could have been separate fields for behaviors, decisions, limits, and constraints — they all belong together because they're all verifiable sentences about the tool.
+- Versioning is output-based: if the pattern would produce a noticeably different tool, it's a new version. Patterns are prompts, and a different prompt is a different version.
+- History keeps full pattern text for every version rather than collapsing old entries to summaries — patterns are short by design so this stays small, and it preserves the ability to regenerate from or test against any historical version.
+- `uses` entries must carry enough inline context to preserve portability — summarized as interface contracts (what goes in, what comes out, what the user experiences) with explicit consumption modes (reimplements, embeds, follows conventions).
+- `from` is prose describing divergence, not a hash pointing at a parent — because the LLM needs to know how this pattern differs, not just that it's related.
+- The regeneration test is introduced in the opening section, not buried in the workflow, because it's the thesis — everything else in the spec exists to serve it.
+- Files are named `pattern` and `history` without dots or extensions — they're shareable first-class files, not hidden config.
+- The spec is scoped to focused, single-purpose tools. Composition via `uses` works for shallow hierarchies but the format doesn't try to scale to complex multi-component applications.
+- The spec is designed to be hosted at a URL and integrated into projects via a single reference in the project's instruction file, with the LLM handling setup and ongoing maintenance.
